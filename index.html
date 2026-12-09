@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Treasure Hunt</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#070b19;
+ color:white;
+ font-family:'Times New Roman', Times, serif;
+ min-height:100vh;
+}
+
+header{
+ text-align:center;
+ padding:25px 10px;
+ background:linear-gradient(120deg,#101c42,#32135b);
+ border-bottom:2px solid #00e5ff;
+}
+
+h1{color:#00e5ff;letter-spacing:2px}
+main{max-width:700px;margin:25px auto;padding:15px}
+
+.card{
+ background:#111d35;
+ border:1px solid #245477;
+ border-radius:16px;
+ padding:22px;
+ margin-bottom:18px;
+}
+
+h2{color:#54dcff}
+
+button{
+ padding:13px 18px;
+ border:0;
+ border-radius:9px;
+ background:#00d5ff;
+ color:#06101c;
+ font-weight:bold;
+ cursor:pointer;
+ margin:5px;
+}
+
+button:disabled{opacity:.4;cursor:not-allowed}
+
+.option{
+ display:block;
+ width:100%;
+ text-align:left;
+ background:#203451;
+ color:white;
+ border:1px solid #47658a;
+ margin:10px 0;
+}
+
+input{
+ width:100%;
+ padding:14px;
+ background:#081629;
+ border:1px solid #00d5ff;
+ border-radius:8px;
+ color:white;
+ margin:10px 0;
+}
+
+.hidden{display:none!important}
+.small{color:#a9bfd9;font-size:13px}
+.bar{height:9px;background:#263b55;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:#00e5ff;width:0%;transition:.3s}
+
+.clue{
+ background:#102b38;
+ padding:20px;
+ border-radius:14px;
+ text-align:center;
+ border:1px solid #00e5ff;
+ margin-top:18px;
+ box-shadow:0 0 20px #00e5ff22;
+}
+
+.secret{
+ font-size:30px;
+ color:#00ffb3;
+ font-weight:bold;
+ letter-spacing:3px;
+ margin:15px 0;
+}
+
+.center{text-align:center}
+
+.destination{
+ color:#00ffb3;
+ font-size:20px;
+ font-weight:bold;
+ margin:15px 0;
+}
+
+.reset-btn{
+ background:#ff5470;
+ color:white;
+}
+
+.pin-display{
+ font-size:27px;
+ color:#00ffb3;
+ letter-spacing:5px;
+ font-weight:bold;
+}
+
+/* ===== EXTRA CYBER ANIMATION EFFECTS ===== */
+
+/* Animated gradient background */
+body {
+  background: linear-gradient(-45deg, #070b19, #101c42, #241044, #071c30);
+  background-size: 400% 400%;
+  animation: cyberBackground 16s ease infinite;
+  overflow-x: hidden;
+}
+
+@keyframes cyberBackground {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Subtle moving scanlines */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: .10;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgba(0, 229, 255, .22) 4px
+  );
+  animation: scanlines 8s linear infinite;
+}
+
+@keyframes scanlines {
+  from { transform: translateY(-12px); }
+  to { transform: translateY(12px); }
+}
+
+/* Neon header and title */
+header {
+  position: relative;
+  overflow: hidden;
+  animation: headerGlow 3s ease-in-out infinite alternate;
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -70%;
+  width: 45%;
+  height: 220%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent);
+  transform: rotate(25deg);
+  animation: headerSweep 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes headerGlow {
+  from { box-shadow: 0 0 5px rgba(0,229,255,.15); }
+  to { box-shadow: 0 0 24px rgba(0,229,255,.42); }
+}
+
+@keyframes headerSweep {
+  0%, 15% { left: -70%; }
+  65%, 100% { left: 130%; }
+}
+
+h1 {
+  text-shadow: 0 0 8px rgba(0,229,255,.75), 0 0 22px rgba(0,229,255,.35);
+  animation: titlePulse 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes titlePulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.35); }
+}
+
+/* Card entrance and hover glow */
+.card {
+  animation: cardEnter .65s ease both;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: #00d5ff;
+  box-shadow: 0 0 24px rgba(0,213,255,.18);
+}
+
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Buttons: lift and glow */
+button {
+  transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 0 18px rgba(0,229,255,.55);
+  filter: brightness(1.08);
+}
+
+button:active:not(:disabled) {
+  transform: scale(.97);
+}
+
+/* Answer choices enter one after another */
+.option {
+  animation: optionEnter .42s ease both;
+}
+
+.option:nth-child(1) { animation-delay: .04s; }
+.option:nth-child(2) { animation-delay: .10s; }
+.option:nth-child(3) { animation-delay: .16s; }
+.option:nth-child(4) { animation-delay: .22s; }
+
+@keyframes optionEnter {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Replayed question entrance */
+.question-enter {
+  animation: questionEnter .45s ease both;
+}
+
+@keyframes questionEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Correct / incorrect feedback */
+.correct-answer {
+  animation: correctPop .48s ease;
+  box-shadow: 0 0 20px rgba(0,255,179,.65) !important;
+}
+
+@keyframes correctPop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.055); }
+}
+
+.wrong-answer {
+  animation: wrongShake .32s ease;
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* Secret clue and password reveal */
+.clue:not(.hidden) {
+  animation: clueReveal .7s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes clueReveal {
+  0% { opacity: 0; transform: scale(.82) translateY(12px); }
+  70% { transform: scale(1.035); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.secret, .pin-display {
+  text-shadow: 0 0 8px rgba(0,255,179,.75);
+  animation: codeGlow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes codeGlow {
+  from { text-shadow: 0 0 5px rgba(0,255,179,.45); }
+  to { text-shadow: 0 0 22px rgba(0,255,179,.95); }
+}
+
+/* Smooth glowing progress bar */
+.fill {
+  box-shadow: 0 0 12px #00e5ff;
+  transition: width .65s ease;
+}
+
+/* Room completion and winner reveal */
+#reward:not(.hidden), #winner:not(.hidden) {
+  animation: victoryReveal .75s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes victoryReveal {
+  0% { opacity: 0; transform: scale(.86); }
+  70% { transform: scale(1.035); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Floating celebration particles */
+.particle {
+  position: fixed;
+  bottom: -18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00e5ff;
+  box-shadow: 0 0 12px #00e5ff;
+  pointer-events: none;
+  z-index: 20;
+  animation: particleFloat 4.5s linear forwards;
+}
+
+@keyframes particleFloat {
+  0% { transform: translateY(0) scale(.7); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+ <div style="font-size:38px">🔐</div>
+ <h1>ENTRY ROOM CODE</h1>
+ <p>SCAN • THINK • SOLVE • WIN</p>
+ <p class="small">20 QUESTIONS | 4 MISSIONS | UNIQUE VISITOR CODES</p>
+</header>
+
+<main>
+
+<!-- GAME SECTION -->
+
+<section id="game" class="card">
+
+ <h2 id="title">MISSION</h2>
+ <p id="description"></p>
+ <p class="small" id="visitor"></p>
+
+ <div class="bar">
+  <div class="fill" id="progress"></div>
+ </div>
+
+ <p id="counter" class="small"></p>
+ <h3 id="question"></h3>
+
+ <div id="options"></div>
+ <p id="feedback"></p>
+
+ <button id="next" onclick="nextQuestion()" disabled>
+ NEXT QUESTION →
+ </button>
+
+ <!-- SECRET CODE -->
+
+ <div id="secretClue" class="clue hidden">
+  <h2>🔓 SECRET CODE UNLOCKED!</h2>
+  <p>Your unique mission code is:</p>
+  <div class="secret" id="secretCode"></div>
+  <h3 id="nextZone"></h3>
+  <p id="clueText"></p>
+  <p class="small">Remember your secret code!</p>
+ </div>
+
+ <!-- COMPLETED ROOM -->
+
+ <div id="reward" class="hidden center">
+  <h2>🎉 ROOM COMPLETED!</h2>
+  <p>All five questions solved successfully!</p>
+
+  <div id="finalPasswordBox" class="hidden clue">
+   <h2>🔐 FINAL VAULT PASSWORD</h2>
+   <div class="pin-display" id="finalPassword"></div>
+   <p class="small">Remember this password to unlock the treasure.</p>
+  </div>
+
+  <p id="completionMessage"></p>
+
+  <button id="nextRoomBtn" onclick="goNextRoom()">
+   GO TO NEXT ROOM →
+  </button>
+
+  <button class="reset-btn" onclick="resetGame()">
+   🔄 RESET GAME
+  </button>
+ </div>
+
+</section>
+
+
+<!-- FINAL TREASURE VAULT -->
+
+<section id="vault" class="card hidden">
+
+ <h2>🏆 FINAL TREASURE VAULT</h2>
+
+ <p>Enter your personal 4-digit treasure password.</p>
+
+ <input
+  id="pin"
+  maxlength="4"
+  inputmode="numeric"
+  placeholder="ENTER 4-DIGIT CODE"
+ >
+
+ <button onclick="unlock()">UNLOCK TREASURE</button>
+
+ <p id="vaultMessage"></p>
+
+ <div id="winner" class="hidden center">
+  <h1>🎉 TREASURE UNLOCKED!</h1>
+  <h2>YOU ARE A CYBER CHAMPION!</h2>
+
+  <input id="player" placeholder="ENTER YOUR NAME">
+
+  <button onclick="claim()">CLAIM YOUR WIN</button>
+ </div>
+
+ <button class="reset-btn" onclick="resetGame()">
+  🔄 PLAY AGAIN / RESET GAME
+ </button>
+
+</section>
+
+</main>
+
+
+<script>
+
+// =====================================
+// VISITOR IDENTIFICATION
+// =====================================
+
+function randomID(){
+ return Math.random().toString(36).substring(2,10).toUpperCase();
+}
+
+let visitorID=localStorage.getItem("visitorID");
+
+if(!visitorID){
+ visitorID=randomID();
+ localStorage.setItem("visitorID",visitorID);
+}
+
+document.getElementById("visitor").textContent=
+"VISITOR ID: "+visitorID;
+
+
+// =====================================
+// QUESTION BANK
+// =====================================
+
+const missions={
+
+model:{
+ title:"🤖 IT ROOM",
+ destination:"IT ROOM",
+ description:"Find the room where computer technology is used.",
+ questions:[
+ ["What does IoT stand for?",["Internet of Things","Input of Technology","Internal Online Tool","Internet of Text"],0],
+ ["Which device detects temperature?",["Sensor","Speaker","Printer","Mouse"],0],
+ ["Which energy source uses sunlight?",["Solar energy","Coal","Petrol","Diesel"],0],
+ ["What is the brain of many robots?",["Controller","Wheel","Battery","Frame"],0],
+ ["Which technology helps machines learn from data?",["Artificial Intelligence","Paint","Bluetooth only","Word processor"],0],
+ ["Which component stores electrical energy?",["Battery","Wheel","Sensor","Frame"],0],
+ ["Which robot component helps it move?",["Motor","Screen","Keyboard","Printer"],0],
+ ["What does AI stand for?",["Artificial Intelligence","Automatic Internet","Advanced Input","Applied Information"],0],
+ ["Which technology is used in self-driving cars?",["Sensors and AI","Typewriters","Printers","Projectors"],0],
+ ["What is 3D printing?",["Creating physical objects layer by layer","Playing a video","Sending an email","Scanning a document"],0]
+ ]
+},
+
+it:{
+ title:"💻 MODEL ROOM",
+ destination:"MODEL ROOM",
+ description:"Find the room where computer systems are monitored.",
+ questions:[
+ ["What does HTML stand for?",["HyperText Markup Language","High Text Machine Language","Home Tool Markup Language","Hyper Transfer Link"],0],
+ ["Which language styles web pages?",["HTML","CSS","SQL","Python"],1],
+ ["Which language is commonly used for web interactivity?",["JavaScript","HTML only","CSS only","XML"],0],
+ ["What does URL stand for?",["Uniform Resource Locator","Universal Record Link","User Reference Line","United Resource List"],0],
+ ["Which is a database?",["MySQL","Paint","Notepad","Calculator"],0],
+ ["What does IT stand for?",["Information Technology","Internet Transfer","Internal Testing","Input Terminal"],0],
+ ["Which is an operating system?",["Windows","HTML","Google Chrome","Wi-Fi"],0],
+ ["Which symbol is used for email addresses?",["#","@","&","%"],1],
+ ["What does LAN stand for?",["Local Area Network","Large Access Node","Long Area Number","Local Application Name"],0],
+ ["Which language is popular for data science?",["Python","HTML","CSS","XML"],0]
+ ]
+},
+
+control:{
+ title:"🖥️ CONTROL ROOM",
+ destination:"CONTROL ROOM",
+ description:"Find the room where computer systems are controlled.",
+ questions:[
+ ["Which is the safest password practice?",["Use birthday","Use 123456","Use a long unique password","Use your name"],2],
+ ["What does CCTV stand for?",["Closed-Circuit Television","Computer Control TV","Central Camera Technology","Cyber Control Tool"],0],
+ ["What does a firewall help protect?",["Computer network","Keyboard keys","Monitor brightness","Printer ink"],0],
+ ["What does HTTPS indicate?",["Encrypted connection","Faster keyboard","Video format","Image size"],0],
+ ["What is phishing?",["A type of online scam","Programming language","Computer screen","Storage device"],0],
+ ["What is antivirus software used for?",["Detecting malware","Editing photos","Playing music","Printing documents"],0],
+ ["What does OTP stand for?",["One-Time Password","Online Transfer Program","Open Text Protocol","One Type Program"],0],
+ ["Which is a strong password?",["123456","password","T7#mQ9!pL2","yourname"],2],
+ ["What is malware?",["Malicious software","A computer screen","A search engine","A keyboard"],0],
+ ["What is two-factor authentication?",["An extra verification step","A type of monitor","A programming language","A browser"],0]
+ ]
+},
+
+gaming:{
+ title:"🎮 TECHNICAL WORLD",
+ destination:"TECHNICAL WORLD",
+ description:"Complete the final gaming mission to reach the treasure vault.",
+ questions:[
+ ["Which device moves the pointer?",["Keyboard","Mouse","Printer","Speaker"],1],
+ ["What does CPU stand for?",["Central Processing Unit","Computer Power Unit","Control Program Utility","Central Print Unit"],0],
+ ["Which device displays computer output?",["Mouse","Monitor","Keyboard","Microphone"],1],
+ ["Which key is commonly used to jump in PC games?",["Enter","Spacebar","Shift","Esc"],1],
+ ["What does FPS mean in gaming?",["Frames Per Second","Files Per System","Fast Play Score","First Player Setup"],0],
+ ["Which company developed Minecraft?",["Apple","Microsoft","Google","Intel"],1],
+ ["Which device is used for gaming?",["Joystick","Scanner","Printer","Projector"],0],
+ ["What does GPU stand for?",["Graphics Processing Unit","Game Power Utility","General Program Unit","Graphic Print Unit"],0],
+ ["Which is a popular gaming console?",["PlayStation","Excel","Notepad","Photoshop"],0],
+ ["What is an NPC?",["Non-Player Character","New Program Code","Network Processing Card","Next Player Control"],0]
+ ]
+}
+
+};
+
+
+// =====================================
+// ROOM ORDER
+// =====================================
+
+const roomSequence=[
+ "model",
+ "it",
+ "control",
+ "gaming"
+];
+
+
+// =====================================
+// GAME STORAGE
+// =====================================
+
+const storageKey="cyberGame_"+visitorID;
+
+function shuffle(array){
+
+ let a=[...array];
+
+ for(let i=a.length-1;i>0;i--){
+
+  let j=Math.floor(Math.random()*(i+1));
+
+  [a[i],a[j]]=[a[j],a[i]];
+
+ }
+
+ return a;
+}
+
+function makeCode(prefix){
+
+ return prefix+"-"+randomID().substring(0,5);
+
+}
+
+function createGame(){
+
+ let data={
+  questions:{},
+  codes:{},
+  completed:{},
+  pin:String(Math.floor(1000+Math.random()*9000))
+ };
+
+ roomSequence.forEach(zone=>{
+
+  data.questions[zone]=
+   shuffle(missions[zone].questions).slice(0,5);
+
+  data.codes[zone]=Array.from(
+   {length:5},
+   ()=>makeCode(zone.substring(0,3).toUpperCase())
+  );
+
+ });
+
+ localStorage.setItem(storageKey,JSON.stringify(data));
+
+ return data;
+
+}
+
+let saved;
+
+try{
+ saved=JSON.parse(localStorage.getItem(storageKey)||"null");
+}catch(e){
+ saved=null;
+}
+
+if(!saved || !saved.questions || !saved.codes || !saved.completed || !saved.pin){
+ saved=createGame();
+}
+
+let gameData=saved;
+
+
+// =====================================
+// CURRENT ROOM
+// =====================================
+
+const params=new URLSearchParams(location.search);
+
+let zone=params.get("zone")||"model";
+
+let mission=missions[zone];
+
+let current=0;
+let selected=false;
+let score=0;
+
+
+// =====================================
+// CHECK ROOM ACCESS
+// =====================================
+
+function getFirstIncompleteRoom(){
+
+ return roomSequence.find(
+  room=>!gameData.completed[room]
+ )||"final";
+
+}
+
+// Prevent skipping locked rooms
+
+if(zone!=="final" && !mission){
+ zone="model";
+}
+
+if(zone!=="final" && mission){
+
+ const roomIndex=roomSequence.indexOf(zone);
+ const firstIncomplete=getFirstIncompleteRoom();
+
+ if(roomIndex>roomSequence.indexOf(firstIncomplete) &&
+    firstIncomplete!=="final"){
+
+  zone=firstIncomplete;
+  location.replace("?zone="+zone);
+
+ }
+
+ if(gameData.completed[zone] && firstIncomplete!=="final"){
+
+  const firstIndex=roomSequence.indexOf(firstIncomplete);
+
+  if(roomIndex>firstIndex){
+   zone=firstIncomplete;
+   location.replace("?zone="+zone);
+  }
+
+ }
+
+}
+
+
+// =====================================
+// LOAD QUESTION
+// =====================================
+
+function loadQuestion(){
+
+ const q=gameData.questions[zone][current];
+
+ document.getElementById("title").textContent=mission.title;
+
+ document.getElementById("description").textContent=
+ "Solve five questions and collect five unique secret codes.";
+
+ document.getElementById("counter").textContent=
+ "QUESTION "+(current+1)+" / 5";
+
+ document.getElementById("progress").style.width=
+ (current/5*100)+"%";
+
+ document.getElementById("question").textContent=q[0];
+
+ const questionElement=document.getElementById("question");
+ questionElement.classList.remove("question-enter");
+ void questionElement.offsetWidth;
+ questionElement.classList.add("question-enter");
+
+ document.getElementById("feedback").textContent="";
+
+ document.getElementById("next").disabled=true;
+
+ document.getElementById("next").textContent=
+ current===4?"FINISH ROOM":"NEXT QUESTION →";
+
+ document.getElementById("secretClue").classList.add("hidden");
+
+ document.getElementById("reward").classList.add("hidden");
+
+ selected=false;
+
+ const area=document.getElementById("options");
+
+ area.innerHTML="";
+
+ area.classList.remove("hidden");
+
+ document.getElementById("question").classList.remove("hidden");
+
+ document.getElementById("next").classList.remove("hidden");
+
+ q[1].forEach((answer,i)=>{
+
+  let b=document.createElement("button");
+
+  b.className="option";
+
+  b.textContent=String.fromCharCode(65+i)+". "+answer;
+
+  b.onclick=()=>choose(i,b);
+
+  area.appendChild(b);
+
+ });
+
+}
+
+
+// =====================================
+// CHECK ANSWER
+// =====================================
+
+function choose(i,button){
+
+ if(selected)return;
+
+ const correct=gameData.questions[zone][current][2];
+
+ if(i===correct){
+
+  selected=true;
+  score++;
+
+  document.querySelectorAll(".option").forEach(b=>{
+   b.disabled=true;
+  });
+
+  button.style.background="#126047";
+  button.classList.add("correct-answer");
+
+  document.getElementById("feedback").textContent=
+  "✅ CORRECT ANSWER!";
+
+  const code=gameData.codes[zone][current];
+
+  document.getElementById("secretClue").classList.remove("hidden");
+
+  document.getElementById("secretCode").textContent=code;
+
+  document.getElementById("nextZone").textContent=
+  "NEXT DESTINATION: "+mission.destination;
+
+  document.getElementById("clueText").textContent=
+  mission.description;
+
+  document.getElementById("next").disabled=false;
+
+ }else{
+
+  button.disabled=true;
+  button.style.background="#743346";
+  button.classList.add("wrong-answer");
+
+  document.getElementById("feedback").textContent=
+  "❌ WRONG ANSWER! TRY ANOTHER OPTION.";
+
+ }
+
+}
+
+
+// =====================================
+// NEXT QUESTION
+// =====================================
+
+function nextQuestion(){
+
+ if(!selected)return;
+
+ if(current<4){
+
+  current++;
+
+  loadQuestion();
+
+ }else{
+
+  finishMission();
+
+ }
+
+}
+
+
+// =====================================
+// COMPLETE ROOM
+// =====================================
+
+function finishMission(){
+
+ document.getElementById("question").classList.add("hidden");
+
+ document.getElementById("options").classList.add("hidden");
+
+ document.getElementById("next").classList.add("hidden");
+
+ document.getElementById("secretClue").classList.add("hidden");
+
+ document.getElementById("progress").style.width="100%";
+
+ document.getElementById("counter").textContent=
+ "ROOM COMPLETED: 5/5";
+
+ if(score===5){
+
+  gameData.completed[zone]=true;
+
+  localStorage.setItem(storageKey,JSON.stringify(gameData));
+
+  document.getElementById("reward").classList.remove("hidden");
+
+  document.getElementById("completionMessage").textContent=
+  "Congratulations! You have unlocked the next destination: "+
+  mission.destination;
+
+  document.getElementById("nextRoomBtn").textContent=
+  zone==="gaming"
+  ?"GO TO FINAL TREASURE VAULT →"
+  :"GO TO NEXT ROOM →";
+
+  // Show final password after the last room
+
+  if(zone==="gaming"){
+
+   document.getElementById("finalPasswordBox").classList.remove("hidden");
+
+   document.getElementById("finalPassword").textContent=
+   gameData.pin;
+
+  }else{
+
+   document.getElementById("finalPasswordBox").classList.add("hidden");
+
+  }
+
+ }else{
+
+  document.getElementById("feedback").textContent=
+  "Retry the room to complete all five questions.";
+
+  let retry=document.createElement("button");
+
+  retry.textContent="RETRY ROOM";
+
+  retry.onclick=()=>location.reload();
+
+  document.getElementById("feedback").appendChild(retry);
+
+ }
+
+}
+
+
+// =====================================
+// NEXT ROOM NAVIGATION
+// =====================================
+
+function goNextRoom(){
+
+ if(!gameData.completed[zone]){
+  alert("Complete this room first!");
+  return;
+ }
+
+ const currentIndex=roomSequence.indexOf(zone);
+
+ if(currentIndex===-1)return;
+
+ if(currentIndex<roomSequence.length-1){
+
+  const nextRoom=roomSequence[currentIndex+1];
+
+  location.href="?zone="+nextRoom;
+
+ }else{
+
+  location.href="?zone=final";
+
+ }
+
+}
+
+
+// =====================================
+// TREASURE VAULT
+// =====================================
+
+function unlock(){
+
+ const allDone=roomSequence.every(
+  k=>gameData.completed[k]
+ );
+
+ if(!allDone){
+
+  document.getElementById("vaultMessage").textContent=
+  "❌ Complete all four rooms first!";
+
+  return;
+
+ }
+
+ const enteredPin=document.getElementById("pin").value.trim();
+
+ if(enteredPin===gameData.pin){
+
+  document.getElementById("vaultMessage").textContent=
+  "🔓 ACCESS GRANTED!";
+
+  document.getElementById("winner").classList.remove("hidden");
+
+ }else{
+
+  document.getElementById("vaultMessage").textContent=
+  "❌ WRONG CODE! TRY AGAIN.";
+
+ }
+
+}
+
+
+// =====================================
+// CLAIM TREASURE
+// =====================================
+
+function claim(){
+
+ const name=document.getElementById("player").value.trim();
+
+ if(!name){
+
+  alert("Please enter your name!");
+
+  return;
+
+ }
+
+ const winner=document.getElementById("winner");
+
+ winner.innerHTML="";
+
+ const heading=document.createElement("h1");
+ heading.textContent="🏆 CONGRATULATIONS!";
+
+ const player=document.createElement("h2");
+ player.textContent=name;
+
+ const message=document.createElement("p");
+ message.textContent="YOU ARE THE CYBER TREASURE CHAMPION!";
+
+ const id=document.createElement("p");
+ id.textContent="VISITOR ID: "+visitorID;
+
+ winner.append(heading,player,message,id);
+
+}
+
+
+// =====================================
+// RESET GAME
+// =====================================
+
+function resetGame(){
+
+ const confirmReset=confirm(
+  "Are you sure you want to restart the entire Cyber Treasure Hunt? All progress will be lost."
+ );
+
+ if(!confirmReset)return;
+
+ // Delete old game data
+
+ localStorage.removeItem(storageKey);
+
+ // Create a fresh game
+
+ createGame();
+
+ // Return to first room
+
+ location.href=location.pathname;
+
+}
+
+
+
+// ===== CYBER TREASURE CELEBRATION =====
+function launchParticles() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const colors = ["#00e5ff", "#00ffb3", "#a66bff", "#ffffff"];
+
+  for (let i = 0; i < 55; i++) {
+    const particle = document.createElement("span");
+    particle.className = "particle";
+    particle.style.left = Math.random() * 100 + "vw";
+    particle.style.background = colors[i % colors.length];
+    particle.style.boxShadow = `0 0 12px ${colors[i % colors.length]}`;
+    particle.style.animationDelay = (Math.random() * 1.2) + "s";
+    particle.style.animationDuration = (3.5 + Math.random() * 2) + "s";
+    document.body.appendChild(particle);
+    setTimeout(() => particle.remove(), 6500);
+  }
+}
+
+// =====================================
+// INITIALIZE GAME
+// =====================================
+
+if(zone==="final"){
+
+ document.getElementById("game").classList.add("hidden");
+
+ document.getElementById("vault").classList.remove("hidden");
+
+ const allDone=roomSequence.every(
+  k=>gameData.completed[k]
+ );
+
+ if(!allDone){
+
+  document.getElementById("vaultMessage").textContent=
+  "❌ Complete all four rooms before entering the vault.";
+
+  document.querySelector("#vault button").disabled=true;
+
+ }else{
+
+  document.querySelector("#vault button").disabled=false;
+
+ }
+
+}else if(mission){
+
+ document.getElementById("vault").classList.add("hidden");
+
+ document.getElementById("game").classList.remove("hidden");
+
+ if(gameData.completed[zone]){
+
+  document.getElementById("title").textContent=mission.title;
+
+  document.getElementById("description").textContent=
+  "This room has already been completed!";
+
+  document.getElementById("question").classList.add("hidden");
+
+  document.getElementById("options").classList.add("hidden");
+
+  document.getElementById("next").classList.add("hidden");
+
+  document.getElementById("progress").style.width="100%";
+
+  document.getElementById("counter").textContent=
+  "ROOM COMPLETED: 5/5";
+
+  document.getElementById("reward").classList.remove("hidden");
+
+  document.getElementById("completionMessage").textContent=
+  "You have already unlocked "+mission.destination;
+
+  document.getElementById("nextRoomBtn").textContent=
+  zone==="gaming"
+  ?"GO TO FINAL TREASURE VAULT →"
+  :"GO TO NEXT ROOM →";
+
+  if(zone==="gaming"){
+
+   document.getElementById("finalPasswordBox").classList.remove("hidden");
+
+   document.getElementById("finalPassword").textContent=
+   gameData.pin;
+
+  }
+
+ }else{
+
+  loadQuestion();
+
+ }
+
+}else{
+
+ document.getElementById("title").textContent=
+ "MISSION NOT FOUND";
+
+}
+
+</script>
+
+</body>
+</html>
